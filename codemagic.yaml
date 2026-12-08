@@ -32,6 +32,20 @@ workflows:
           xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" || true
       - name: Build IPA for iOS
         script: |
+         cat << 'EOF' > /Users/builder/export_options.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>4PXTHBR837</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+          </dict>
+          </plist>
+          EOF 
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" \
             --workspace "$CM_BUILD_DIR/ios/App/App.xcworkspace" \
