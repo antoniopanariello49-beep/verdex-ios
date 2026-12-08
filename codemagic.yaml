@@ -1,5 +1,5 @@
-workflows:
-  verdex-ios-testflight:
+    workflows:
+    verdex-ios-testflight:
     name: Verdex iOS TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
