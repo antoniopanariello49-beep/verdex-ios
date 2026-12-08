@@ -43,6 +43,13 @@ workflows:
          <string>4PXTHBR837</string>
          <key>signingStyle</key>
          <string>manual</string>
+         <key>signingCertificate</key>
+    <string>Apple Distribution</string>
+    <key>provisioningProfiles</key>
+    <dict>
+      <key>com.verdexcheck.app</key>
+      <string>Verdex App Store</string>
+    </dict>
          </dict>
          </plist>
          EOF 
