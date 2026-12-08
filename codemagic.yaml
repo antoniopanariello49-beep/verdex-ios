@@ -1,0 +1,47 @@
+workflows:
+  verdex-ios-testflight:
+    name: Verdex iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars:
+        BUNDLE_ID: "com.verdexcheck.app"
+        TEAM_ID: "4PXTHBR837"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "96F59NL934"
+        APP_STORE_CONNECT_ISSUER_ID: $APP_STORE_CONNECT_ISSUER_ID
+        APP_STORE_CONNECT_PRIVATE_KEY: $APP_STORE_CONNECT_PRIVATE_KEY
+        BUILD_CERTIFICATE_BASE64: $BUILD_CERTIFICATE_BASE64
+        P12_PASSWORD: $P12_PASSWORD
+        BUILD_PROVISION_PROFILE_BASE64: $BUILD_PROVISION_PROFILE_BASE64
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install dependencies and sync Capacitor iOS
+        script: |
+          npm ci || npm install
+          npx cap sync ios
+      - name: Set up keychain, certificate and provisioning profile
+        script: |
+          keychain initialize
+          echo "$BUILD_CERTIFICATE_BASE64" | base64 --decode > /tmp/cert.p12
+          keychain add-certificates \
+            --certificate /tmp/cert.p12 \
+            --certificate-password "$P12_PASSWORD"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/verdex.mobileprovision"
+          xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" || true
+      - name: Build IPA for iOS
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" \
+            --workspace "$CM_BUILD_DIR/ios/App/App.xcworkspace" \
+            --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
