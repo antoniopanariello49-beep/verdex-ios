@@ -29,7 +29,7 @@ workflows:
             --certificate-password "$P12_PASSWORD"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           echo "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/verdex.mobileprovision"
-          xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" || true
+          xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj"
       - name: Build IPA for iOS
         script: |
          cat << 'EOF' > /Users/builder/export_options.plist
