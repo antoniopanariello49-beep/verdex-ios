@@ -47,7 +47,7 @@ workflows:
           </plist>
           EOF 
           xcode-project build-ipa \
-            --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" \
+            --export-options-plist /Users/builder/export_options.plist \
             --workspace "$CM_BUILD_DIR/ios/App/App.xcworkspace" \
             --scheme App
     artifacts:
