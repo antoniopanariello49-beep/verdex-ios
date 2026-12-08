@@ -1,12 +1,12 @@
-    workflows:
-    verdex-ios-testflight:
+workflows:
+  verdex-ios-testflight:
     name: Verdex iOS TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
-    groups:
-    - verdex-ios
-    vars:
+      groups:
+        - verdex-ios
+      vars:
         BUNDLE_ID: "com.verdexcheck.app"
         TEAM_ID: "4PXTHBR837"
         APP_STORE_CONNECT_KEY_IDENTIFIER: "96F59NL934"
@@ -34,31 +34,31 @@
           xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj"
       - name: Build IPA for iOS
         script: |
-         cat << 'EOF' > /Users/builder/export_options.plist
-         <?xml version="1.0" encoding="UTF-8"?>
-         <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-         <plist version="1.0">
-         <dict>
-         <key>method</key>
-         <string>app-store-connect</string>
-         <key>teamID</key>
-         <string>4PXTHBR837</string>
-         <key>signingStyle</key>
-         <string>manual</string>
-         <key>signingCertificate</key>
-         <string>Apple Distribution</string>
-         <key>provisioningProfiles</key>
-         <dict>
-         <key>com.verdexcheck.app</key>
-         <string>Verdex App Store</string>
-         </dict>
-         </dict>
-         </plist>
-         EOF 
-         xcode-project build-ipa \
-         --export-options-plist /Users/builder/export_options.plist \
-         --workspace "$CM_BUILD_DIR/ios/App/App.xcworkspace" \
-         --scheme App
+          cat << 'EOF' > /Users/builder/export_options.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>4PXTHBR837</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.verdexcheck.app</key>
+              <string>Verdex App Store</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+          xcode-project build-ipa \
+            --export-options-plist /Users/builder/export_options.plist \
+            --workspace "$CM_BUILD_DIR/ios/App/App.xcworkspace" \
+            --scheme App
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
