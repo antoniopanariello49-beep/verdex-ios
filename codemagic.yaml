@@ -8,14 +8,8 @@ workflows:
         - verdex-ios
       vars:
         BUNDLE_ID: "com.verdexcheck.app"
-        TEAM_ID: "4PXTHBR837"
-        APP_STORE_CONNECT_KEY_IDENTIFIER: "96F59NL934"
-        APP_STORE_CONNECT_ISSUER_ID: $APP_STORE_CONNECT_ISSUER_ID
-        APP_STORE_CONNECT_PRIVATE_KEY: $APP_STORE_CONNECT_PRIVATE_KEY
-        BUILD_CERTIFICATE_BASE64: $BUILD_CERTIFICATE_BASE64
-        P12_PASSWORD: $P12_PASSWORD
-        BUILD_PROVISION_PROFILE_BASE64: $BUILD_PROVISION_PROFILE_BASE64
-        xcode: latest
+        TEAM_ID: "4PXTHBB837"
+      xcode: latest
     scripts:
       - name: Install dependencies and sync Capacitor iOS
         script: |
@@ -24,13 +18,14 @@ workflows:
       - name: Set up keychain, certificate and provisioning profile
         script: |
           keychain initialize
-          echo "$BUILD_CERTIFICATE_BASE64" | base64 -D > /tmp/cert.p12
-          keychain add-certificates \
-            --certificate /tmp/cert.p12 \
-            --certificate-password "$P12_PASSWORD"
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          echo "$BUILD_PROVISION_PROFILE_BASE64" | base64 -D > "$HOME/Library/MobileDevice/Provisioning Profiles/verdex.mobileprovision"
-          xcode-project use-profiles --project "$CM_BUILD_DIR/ios/App/App.xcodeproj"
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --certificate-key "@env:APP_STORE_CONNECT_PRIVATE_KEY" \
+            --issuer-id "@env:APP_STORE_CONNECT_ISSUER_ID" \
+            --key-id "@env:APP_STORE_CONNECT_KEY_IDENTIFIER" \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Build IPA for iOS
         script: |
           cat << 'EOF' > /Users/builder/export_options.plist
@@ -41,16 +36,9 @@ workflows:
             <key>method</key>
             <string>app-store-connect</string>
             <key>teamID</key>
-            <string>4PXTHBR837</string>
+            <string>4PXTHBB837</string>
             <key>signingStyle</key>
-            <string>manual</string>
-            <key>signingCertificate</key>
-            <string>Apple Distribution</string>
-            <key>provisioningProfiles</key>
-            <dict>
-              <key>com.verdexcheck.app</key>
-              <string>Verdex App Store</string>
-            </dict>
+            <string>automatic</string>
           </dict>
           </plist>
           EOF
