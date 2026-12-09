@@ -26,6 +26,7 @@ workflows:
             --key-id "@env:APP_STORE_CONNECT_KEY_IDENTIFIER" \
             --create
           keychain add-certificates
+          sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/App/App.xcodeproj/project.pbxproj
           xcode-project use-profiles
       - name: Build IPA for iOS
         script: |
