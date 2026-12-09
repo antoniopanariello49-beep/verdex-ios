@@ -15,6 +15,7 @@ workflows:
         script: |
           npm ci || npm install
           npx cap sync ios
+          cd ios/App && pod install --repo-update
       - name: Set up keychain, certificate and provisioning profile
         script: |
           keychain initialize
